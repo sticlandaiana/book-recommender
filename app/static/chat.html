@@ -20,6 +20,7 @@
     .msg { display: flex; margin-bottom: 1rem; }
     .msg.user { justify-content: flex-end; }
     .bubble {
+      display: flow-root;
       max-width: 85%; padding: .75rem 1rem; border-radius: 1.1rem;
       white-space: pre-wrap; line-height: 1.45;
     }
@@ -31,6 +32,11 @@
     }
     .bubble .title { color: var(--pink-dark); font-weight: 600; }
     .bubble .meta { color: #9c6b7e; font-size: .9rem; }
+    .cover { float: left; width: 64px; height: 96px; margin: 0 1rem .5rem 0; position: relative;
+      background: var(--pink-soft); border: 1px solid var(--pink-light); border-radius: .4rem;
+      overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .cover img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cover-lg { width: 130px; height: 195px; font-size: 2.5rem; }
     .btn-pink { background: var(--pink-main); border-color: var(--pink-main); color: #fff; }
     .btn-pink:hover { background: var(--pink-dark); border-color: var(--pink-dark); color: #fff; }
     .btn-outline-pink { color: var(--pink-main); border-color: var(--pink-main); }
@@ -77,6 +83,11 @@ function esc(s) {
   return d.innerHTML;
 }
 
+function cover(id, big) {
+  return '<div class="cover' + (big ? ' cover-lg' : '') + '">📕'
+    + '<img src="/api/cover/' + id + '" loading="lazy" alt="" onerror="this.remove()"></div>';
+}
+
 function addMessage(role, html) {
   const row = document.createElement("div");
   row.className = "msg " + role;
@@ -99,6 +110,7 @@ function shorten(text, max) {
 function bookMessage(b, first) {
   const intro = first ? "Ți-aș recomanda:" : "Altă variantă care ți s-ar potrivi:";
   let html = intro + "\n\n";
+  html += cover(b.id);
   html += '<span class="title">📖 ' + esc(b.title) + "</span>\n";
   html += '<span class="meta">de ' + esc(b.author)
         + (b.rating ? " · ⭐ " + b.rating : "")

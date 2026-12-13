@@ -1,10 +1,16 @@
+import os
 import sqlite3
 import numpy as np
+import requests
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from src.recommender import Recommender
 
 DB = "data/books.db"
+COVERS = "data/covers"
+os.makedirs(COVERS, exist_ok=True)
+
 app = FastAPI()
 rec = Recommender(DB)
 
@@ -87,6 +93,54 @@ def book(book_id: int, n: int = 6):
     b["ratings"] = [b.get(f"rated_{i}") for i in range(1, 6)]
     b["similar"] = rec.similar(book_id - 1, n)
     return b
+
+
+# ---------- coperți (Open Library, cu cache pe disc) ----------
+def _clean_isbn(raw):
+    s = str(raw or "").split(".")[0]
+    s = "".join(ch for ch in s if ch.isdigit() or ch in "xX").upper()
+    if len(s) not in (10, 13) or set(s) <= {"9"} or set(s) <= {"0"}:
+        return None
+    return s
+
+
+@app.get("/api/cover/{book_id}")
+def cover(book_id: int):
+    jpg = os.path.join(COVERS, f"{book_id}.jpg")
+    none = os.path.join(COVERS, f"{book_id}.none")
+    headers = {"Cache-Control": "public, max-age=86400"}
+
+    if os.path.exists(jpg):
+        return FileResponse(jpg, media_type="image/jpeg", headers=headers)
+    if os.path.exists(none):
+        raise HTTPException(404)
+
+    rows = query("SELECT isbn, isbn13 FROM books WHERE rowid = ?", (book_id,))
+    if not rows:
+        raise HTTPException(404)
+
+    definitive = True          # devine False dacă eșecul poate fi temporar (limită, rețea)
+    for raw in (rows[0]["isbn13"], rows[0]["isbn"]):
+        isbn = _clean_isbn(raw)
+        if not isbn:
+            continue
+        url = f"https://covers.openlibrary.org/b/isbn/{isbn}-M.jpg?default=false"
+        try:
+            r = requests.get(url, timeout=6,
+                             headers={"User-Agent": "BookRecommenderStudentProject"})
+        except requests.RequestException:
+            definitive = False
+            continue
+        if r.status_code == 200 and len(r.content) > 1000:
+            with open(jpg, "wb") as f:
+                f.write(r.content)
+            return FileResponse(jpg, media_type="image/jpeg", headers=headers)
+        if r.status_code != 404:
+            definitive = False
+
+    if definitive:
+        open(none, "w").close()   # nu mai întrebăm Open Library pentru această carte
+    raise HTTPException(404)
 
 
 # ---------- statistici ----------
