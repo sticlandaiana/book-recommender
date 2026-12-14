@@ -19,6 +19,8 @@
     .panel h6 { color: var(--pink-dark); }
     .chart-box { position: relative; height: 300px; }
   </style>
+  <link rel="stylesheet" href="/theme.css">
+  <script src="/theme.js"></script>
 </head>
 <body>
 <div class="container py-4" style="max-width: 1000px;">
@@ -37,6 +39,11 @@
 <script>
 const PINK = "#e75480";
 const PALETTE = ["#e75480", "#f48fb1", "#c2185b", "#f8bbd0", "#ad1457", "#ff80ab", "#d81b60", "#fce4ec"];
+
+const isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+Chart.defaults.color = isDark ? "#f3dce5" : "#666";
+Chart.defaults.borderColor = isDark ? "#5a2a3c" : "rgba(0, 0, 0, 0.1)";
+window.addEventListener("themechange", () => location.reload());
 
 function bar(id, data, horizontal) {
   new Chart(document.getElementById(id), {

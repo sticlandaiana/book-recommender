@@ -12,60 +12,113 @@
     }
     body { background: var(--pink-bg); color: var(--text-dark); }
     h1 { color: var(--pink-dark); }
+    a { color: var(--pink-main); }
     .text-muted { color: #9c6b7e !important; }
-    .menu-card {
-      display: block; height: 100%; text-decoration: none; color: inherit;
-      background: #fff; border: 1px solid var(--pink-light);
-      border-top: 6px solid var(--pink-main); border-radius: 1rem;
-      padding: 2rem 1.5rem; transition: transform .15s, box-shadow .15s;
+    .panel { background: #fff; border: 1px solid var(--pink-light); border-radius: 1rem; padding: 1.5rem; }
+    .form-control { border-color: var(--pink-light); }
+    .form-control:focus { border-color: var(--pink-light); box-shadow: none; }
+    .btn-pink {
+      --bs-btn-color: #fff; --bs-btn-bg: var(--pink-main); --bs-btn-border-color: var(--pink-main);
+      --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--pink-main); --bs-btn-hover-border-color: var(--pink-main);
+      --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--pink-main); --bs-btn-active-border-color: var(--pink-main);
     }
-    .menu-card:hover {
-      transform: translateY(-4px); color: inherit;
-      box-shadow: 0 .75rem 1.5rem rgba(231, 84, 128, .25);
+    .btn-outline-pink {
+      --bs-btn-color: var(--pink-main); --bs-btn-border-color: var(--pink-main);
+      --bs-btn-hover-color: var(--pink-main); --bs-btn-hover-bg: transparent; --bs-btn-hover-border-color: var(--pink-main);
+      --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--pink-main); --bs-btn-active-border-color: var(--pink-main);
     }
-    .menu-card .icon { font-size: 3rem; }
-    .menu-card h3 { color: var(--pink-dark); font-size: 1.3rem; }
+    .btn-check + .btn-outline-pink:hover { background: transparent; color: var(--pink-main); border-color: var(--pink-main); }
+    .btn-check:checked + .btn-outline-pink,
+    .btn-check:checked + .btn-outline-pink:hover { background: var(--pink-main); color: #fff; border-color: var(--pink-main); }
+    .btn-check:focus + .btn { box-shadow: none; }
   </style>
+  <link rel="stylesheet" href="/theme.css">
+  <script src="/theme.js"></script>
 </head>
 <body>
-<div class="container py-5" style="max-width: 1000px;">
-  <div class="text-center mb-5">
+<div class="container py-5" style="max-width: 440px;">
+  <div class="text-center mb-4">
     <h1>📚 Recomandator de cărți</h1>
-    <p class="text-muted">Alege cum vrei să descoperi următoarea carte.</p>
+    <p class="text-muted">Conectează-te sau creează un cont ca să continui.</p>
   </div>
 
-  <div class="row g-4">
-    <div class="col-md-6 col-lg-3">
-      <a class="menu-card text-center" href="/chat.html">
-        <div class="icon">💬</div>
-        <h3>Întreabă botul</h3>
-        <p class="text-muted mb-0">Descrie ce vrei să citești și primești o recomandare, ca într-o conversație.</p>
-      </a>
+  <div class="panel">
+    <div class="btn-group w-100 mb-3" role="group">
+      <input type="radio" class="btn-check" name="mode" id="modeLogin" value="login" checked>
+      <label class="btn btn-outline-pink" for="modeLogin">Autentificare</label>
+      <input type="radio" class="btn-check" name="mode" id="modeRegister" value="register">
+      <label class="btn btn-outline-pink" for="modeRegister">Cont nou</label>
     </div>
-    <div class="col-md-6 col-lg-3">
-      <a class="menu-card text-center" href="/ranking.html">
-        <div class="icon">🏆</div>
-        <h3>Clasament</h3>
-        <p class="text-muted mb-0">Alege o carte sau o descriere și vezi top 10 cărți similare, cu scoruri.</p>
-      </a>
-    </div>
-    <div class="col-md-6 col-lg-3">
-      <a class="menu-card text-center" href="/catalog.html">
-        <div class="icon">🔎</div>
-        <h3>Explorează cărțile</h3>
-        <p class="text-muted mb-0">Caută și filtrează după gen, rating, limbă sau lungime.</p>
-      </a>
-    </div>
-    <div class="col-md-6 col-lg-3">
-      <a class="menu-card text-center" href="/stats.html">
-        <div class="icon">📊</div>
-        <h3>Statistici</h3>
-        <p class="text-muted mb-0">Grafice despre colecție: genuri, autori, rating-uri și limbi.</p>
-      </a>
-    </div>
-  </div>
 
-  <p class="text-center text-muted small mt-5">Coperte: <a href="https://openlibrary.org">Open Library</a></p>
+    <form id="form">
+      <div class="mb-3">
+        <label class="form-label" id="userLabel" for="username">Email sau nume de utilizator</label>
+        <input id="username" class="form-control" autocomplete="username" required>
+      </div>
+      <div class="mb-3" id="emailGroup" hidden>
+        <label class="form-label" for="email">Email</label>
+        <input id="email" type="email" class="form-control" autocomplete="email" placeholder="nume@exemplu.ro">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="password">Parolă</label>
+        <input id="password" type="password" class="form-control" autocomplete="current-password" required>
+      </div>
+      <div id="msg" class="small mb-3"></div>
+      <button id="submit" class="btn btn-pink w-100">Intră în cont</button>
+    </form>
+    <p id="hint" class="text-muted small mt-3 mb-0"></p>
+  </div>
 </div>
+
+<script>
+const msg = document.getElementById("msg");
+
+function mode() { return document.querySelector('input[name="mode"]:checked').value; }
+
+function refresh() {
+  const reg = mode() === "register";
+  document.getElementById("submit").textContent = reg ? "Creează cont" : "Intră în cont";
+  document.getElementById("userLabel").textContent = reg ? "Nume de utilizator" : "Email sau nume de utilizator";
+  document.getElementById("emailGroup").hidden = !reg;
+  document.getElementById("email").required = reg;
+  document.getElementById("password").autocomplete = reg ? "new-password" : "current-password";
+  document.getElementById("hint").textContent = reg
+    ? "Nume de utilizator: 3–30 caractere (litere, cifre, _). Parola: cel puțin 8 caractere. Emailul nu este verificat și nu primești mesaje pe el."
+    : "";
+  msg.textContent = "";
+}
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", refresh));
+
+document.getElementById("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  msg.className = "small mb-3";
+  msg.textContent = "";
+  const reg = mode() === "register";
+  const body = {
+    username: document.getElementById("username").value.trim(),
+    password: document.getElementById("password").value
+  };
+  if (reg) body.email = document.getElementById("email").value.trim();
+  try {
+    const res = await fetch(reg ? "/api/register" : "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      msg.className = "small mb-3 text-danger";
+      msg.textContent = typeof data.detail === "string" ? data.detail : "Date invalide.";
+      return;
+    }
+    location.href = "/menu.html";
+  } catch (err) {
+    msg.className = "small mb-3 text-danger";
+    msg.textContent = "Eroare la comunicarea cu serverul.";
+  }
+});
+
+refresh();
+</script>
 </body>
 </html>

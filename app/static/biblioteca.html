@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteca mea</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --pink-bg: #fff0f5; --pink-soft: #fde2ec; --pink-light: #f8c8dc;
+      --pink-main: #e75480; --pink-dark: #c2185b; --text-dark: #5a2a3c;
+    }
+    body { background: var(--pink-bg); color: var(--text-dark); }
+    h1, h2 { color: var(--pink-dark); }
+    a { color: var(--pink-main); }
+    .text-muted { color: #9c6b7e !important; }
+    .book-card {
+      display: flow-root; text-decoration: none; color: inherit; height: 100%;
+      background: #fff; border: 1px solid var(--pink-light); border-left: 6px solid var(--pink-main);
+      border-radius: 1rem; padding: 1rem 1rem 1.8rem;
+    }
+    .book-card:hover { color: inherit; }
+    .book-card h6 { color: var(--pink-dark); margin-bottom: .25rem; }
+    .cover { float: left; width: 64px; height: 96px; margin: 0 1rem .5rem 0; position: relative;
+      background: var(--pink-soft); border: 1px solid var(--pink-light); border-radius: .4rem;
+      overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .cover img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+  </style>
+  <link rel="stylesheet" href="/theme.css">
+  <script src="/theme.js"></script>
+  <script src="/favs.js"></script>
+</head>
+<body>
+<div class="container py-4" style="max-width: 1000px;">
+  <a href="/" class="text-decoration-none">← Meniu</a>
+  <h1 class="mt-2 mb-1">💖 Biblioteca mea</h1>
+  <p class="text-muted">Cărțile pe care le-ai salvat și recomandări făcute pe baza lor.</p>
+
+  <h2 class="h4 mt-4 mb-3">Favorite <span id="count" class="text-muted fs-6"></span></h2>
+  <div id="empty" class="text-muted" hidden>
+    Nu ai încă nicio carte salvată. Apasă pe ♡ la o carte din catalog, clasament sau chat.
+  </div>
+  <div id="favs" class="row g-3"></div>
+
+  <div id="recBox" hidden>
+    <h2 class="h4 mt-5 mb-1">Recomandări pentru tine</h2>
+    <p class="text-muted small">Calculate din toate cărțile tale favorite luate împreună.</p>
+    <div id="recs" class="row g-3"></div>
+  </div>
+</div>
+
+<script>
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s == null ? "" : s;
+  return d.innerHTML;
+}
+
+function cover(id) {
+  return '<div class="cover">📕<img src="/api/cover/' + id
+    + '" loading="lazy" alt="" onerror="this.remove()"></div>';
+}
+
+function card(b) {
+  const rating = b.avg_rating != null ? b.avg_rating : b.rating;
+  let info = "⭐ " + (rating || "n/a");
+  if (b.num_pages) info += " · " + Math.round(b.num_pages) + " pag.";
+  if (b.score != null) info += " · " + (b.score * 100).toFixed(0) + "% potrivire";
+  let html = '<div class="col-md-6"><a class="book-card" href="/book.html?id=' + b.id + '">'
+    + cover(b.id) + heart(b.id)
+    + "<h6>" + esc(b.title) + "</h6>"
+    + '<div class="text-muted small mb-1">' + esc(b.author) + "</div>"
+    + '<div class="small">' + info + "</div>";
+  if (b.because && b.because.length) {
+    html += '<div class="text-muted small mt-1">Potrivit datorită: ' + b.because.map(esc).join(", ") + "</div>";
+  }
+  return html + "</a></div>";
+}
+
+async function load() {
+  try {
+    const fav = await (await fetch("/api/favorites")).json();
+    document.getElementById("count").textContent = fav.items.length ? "(" + fav.items.length + ")" : "";
+    document.getElementById("empty").hidden = fav.items.length > 0;
+    document.getElementById("favs").innerHTML = fav.items.map(card).join("");
+
+    const recBox = document.getElementById("recBox");
+    if (!fav.items.length) { recBox.hidden = true; return; }
+    const recs = await (await fetch("/api/favorites/recommend?n=10")).json();
+    recBox.hidden = !recs.length;
+    document.getElementById("recs").innerHTML = recs.map(card).join("");
+  } catch (e) {
+    document.getElementById("empty").hidden = false;
+    document.getElementById("empty").textContent = "Eroare la comunicarea cu serverul.";
+  }
+}
+
+window.addEventListener("favchange", load);
+load();
+</script>
+</body>
+</html>

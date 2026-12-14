@@ -1,0 +1,37 @@
+/* ===== mod întunecat ===== */
+html[data-bs-theme="dark"] {
+  --pink-bg: #1f1218; --pink-soft: #2d1a24; --pink-light: #5a2a3c;
+  --pink-main: #e75480; --pink-dark: #ff8fb3; --text-dark: #f3dce5;
+  --card-bg: #2a1620;
+  --bs-body-bg: #2a1620; --bs-body-color: #f3dce5; --bs-border-color: #5a2a3c;
+}
+html[data-bs-theme="dark"] .menu-card,
+html[data-bs-theme="dark"] .book-card,
+html[data-bs-theme="dark"] .panel,
+html[data-bs-theme="dark"] .similar-card,
+html[data-bs-theme="dark"] .msg.bot .bubble,
+html[data-bs-theme="dark"] header,
+html[data-bs-theme="dark"] footer { background: var(--card-bg); }
+html[data-bs-theme="dark"] .text-muted { color: #c9a0b3 !important; }
+html[data-bs-theme="dark"] .form-control::placeholder { color: #a8808f; }
+
+/* ===== butonul de schimbare a temei ===== */
+.theme-toggle {
+  position: fixed; top: .5rem; right: .5rem; z-index: 1050;
+  width: 2.4rem; height: 2.4rem; padding: 0; border-radius: 50%;
+  border: 1px solid var(--pink-light, #f8c8dc); background: var(--card-bg, #fff);
+  font-size: 1.1rem; line-height: 1; cursor: pointer;
+}
+
+/* ===== telefon ===== */
+header .wrap { padding-right: 3.5rem; }                 /* loc pentru buton în chat */
+html:has(#chat), body:has(#chat) { height: 100dvh; }    /* chatul se potrivește cu tastatura de pe telefon */
+
+@media (max-width: 576px) {
+  h1 { font-size: 1.6rem; }
+  .menu-card { padding: 1.25rem 1rem; }
+  .menu-card .icon { font-size: 2.2rem; }
+  .panel { padding: 1rem; }
+  .cover-lg { width: 90px; height: 135px; }
+  .bubble { max-width: 92%; }
+}

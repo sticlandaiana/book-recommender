@@ -2,22 +2,51 @@ import os
 import sqlite3
 import numpy as np
 import requests
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from src.recommender import Recommender
+from app.users import router as users_router, init_db, current_user
+from app import favorites
 
 DB = "data/books.db"
 COVERS = "data/covers"
 os.makedirs(COVERS, exist_ok=True)
 
 app = FastAPI()
+init_db()
+app.include_router(users_router)
 rec = Recommender(DB)
+favorites.rec = rec
+app.include_router(favorites.router)
 
 # valori pentru filtre, calculate o singură dată
 _g = rec.df["genres_clean"].str.split().explode().value_counts()
 GENRES = list(_g.index[:30])
 LANGS = list(rec.df["language"].dropna().value_counts().index[:10])
+
+
+# ---------- paznic: aplicația se poate folosi doar după autentificare ----------
+PUBLIC = {"/", "/index.html", "/theme.css", "/theme.js", "/auth.js", "/favicon.ico",
+          "/docs", "/openapi.json", "/redoc",
+          "/api/login", "/api/register", "/api/me", "/api/logout"}
+LOGIN_PAGES = {"/", "/index.html"}
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    user = current_user(request)
+    if user and path in LOGIN_PAGES:
+        return RedirectResponse("/menu.html")          # deja autentificată: direct în meniu
+    if not user and path not in PUBLIC:
+        if path.startswith("/api/"):
+            return JSONResponse({"detail": "Autentificare necesară"}, status_code=401)
+        return RedirectResponse("/")                   # nu e autentificată: la pagina de login
+    response = await call_next(request)
+    if not path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-cache"  # browserul întreabă mereu serverul
+    return response
 
 
 def query(sql, params=()):

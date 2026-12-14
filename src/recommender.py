@@ -1,5 +1,7 @@
 import sqlite3
+import numpy as np
 import pandas as pd
+from scipy.sparse import csr_matrix
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -88,7 +90,16 @@ class Recommender:
     def similar(self, idx, n=6):
         qvec = self.X[idx]
         return self._top_unique(cosine_similarity(qvec, self.X).ravel(), qvec, exclude=idx, n=n)
-    
+
+    def by_books(self, idxs, n=10):
+        d = self.df
+        qvec = csr_matrix(self.X[idxs].mean(axis=0))      # „profilul" cititorului
+        sims = cosine_similarity(qvec, self.X).ravel()
+        keys = {(d.title_norm[i], d.main_author[i]) for i in idxs}
+        mask = np.array([(t, a) in keys for t, a in zip(d.title_norm, d.main_author)])
+        sims[mask] = -1                                    # nu recomandăm ce are deja
+        return self._top_unique(sims, qvec, n=n)
+
     def by_title(self, title, n=5):
         m = self.df.index[self.titles.str.contains(title.lower(), regex=False)]
         if len(m) == 0:

@@ -36,6 +36,9 @@
     .similar-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(231,84,128,.2); color: inherit; }
     .similar-card h6 { color: var(--pink-dark); margin-bottom: .2rem; }
   </style>
+  <link rel="stylesheet" href="/theme.css">
+  <script src="/theme.js"></script>
+  <script src="/favs.js"></script>
 </head>
 <body>
 <div class="container py-4" style="max-width: 900px;">
@@ -98,7 +101,7 @@ async function load() {
     const genres = (b.genres_clean || "").split(" ").filter(Boolean).map(g => g.replace(/_/g, " "));
     let html = '<div class="panel">';
     html += cover(b.id, true);
-    html += "<h1 class='h2 mb-1'>" + esc(b.title) + "</h1>";
+    html += "<h1 class='h2 mb-1'>" + esc(b.title) + " " + heart(b.id, true) + "</h1>";
     html += '<div class="text-muted mb-3">de ' + esc(b.author) + (b.series ? " · seria " + esc(b.series) : "") + "</div>";
     html += "<div class='mb-3'>⭐ <strong>" + (b.avg_rating || "n/a") + "</strong>"
           + (b.num_ratings ? " <span class='text-muted'>(" + Math.round(b.num_ratings).toLocaleString("ro-RO") + " evaluări)</span>" : "")
